@@ -25,6 +25,7 @@
 struct KColorSchemeModelData {
     QString id; // e.g. BreezeDark
     QString name; // e.g. "Breeze Dark" or "Breeze-Dunkel"
+    QString group; // optional catalog group from [General] Group=
     QString path;
     QIcon preview;
 };
@@ -65,12 +66,13 @@ KColorSchemeModel::KColorSchemeModel(QObject *parent)
         KSharedConfigPtr config = KSharedConfig::openConfig(schemeFilePath, KConfig::SimpleConfig);
         KConfigGroup group(config, QStringLiteral("General"));
         const QString name = group.readEntry("Name", QFileInfo(schemeFilePath).baseName());
+        const QString schemeGroup = group.readEntry("Group", QString());
         const QString id = key.chopped(QLatin1String(".colors").size()); // Remove .colors ending
-        const KColorSchemeModelData data = {id, name, schemeFilePath, QIcon()};
+        const KColorSchemeModelData data = {id, name, schemeGroup, schemeFilePath, QIcon()};
         d->m_data.append(data);
     }
 
-    d->m_data.insert(0, {QStringLiteral("Default"), i18n("Default"), QString(), QIcon::fromTheme(QStringLiteral("edit-undo"))});
+    d->m_data.insert(0, {QStringLiteral("Default"), i18n("Default"), QString(), QString(), QIcon::fromTheme(QStringLiteral("edit-undo"))});
     endResetModel();
 }
 
@@ -104,6 +106,8 @@ QVariant KColorSchemeModel::data(const QModelIndex &index, int role) const
         return d->m_data.at(index.row()).path;
     case IdRole:
         return d->m_data.at(index.row()).id;
+    case GroupRole:
+        return d->m_data.at(index.row()).group;
     default:
         return QVariant();
     }

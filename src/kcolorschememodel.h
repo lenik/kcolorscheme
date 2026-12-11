@@ -32,6 +32,13 @@ public:
         IconRole = Qt::DecorationRole,
         PathRole = Qt::UserRole,
         IdRole,
+        /**
+         * Optional catalog group from the scheme file's [General] Group= key.
+         * Empty when the scheme is ungrouped. Prefer this over embedding a
+         * path in Name= so Name remains independently translatable.
+         * @since 6.14
+         */
+        GroupRole,
     };
 
     explicit KColorSchemeModel(QObject *parent = nullptr);
